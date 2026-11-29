@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Smart Clip Maker V4</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121c2d;--muted:#9caec4;--line:#29384d;--accent:#60a5fa;--good:#34d399}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2d);color:#f3f6fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:20px 14px 48px}.hero{padding:18px 4px 12px}.tag{color:#93c5fd;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(26px,6vw,38px);margin:7px 0}p{color:var(--muted);line-height:1.55}.panel{background:rgba(18,28,45,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 28px #0002}
+label{display:block;font-weight:650;margin:12px 0 7px}input,select,button{font:inherit}input[type=file],select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1423;color:#fff}
+button{border:0;border-radius:12px;padding:13px 16px;background:var(--accent);color:#07111f;font-weight:750;cursor:pointer;width:100%;margin-top:12px}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#25364e;color:#e7eef8}.small{font-size:12px;color:var(--muted)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.status{padding:12px;border-radius:12px;background:#0b1423;border:1px solid var(--line);color:#cbd5e1;margin-top:12px;white-space:pre-wrap}
+video{width:100%;max-height:340px;background:#000;border-radius:12px;margin-top:10px}.clip{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0;background:#0d1727}.clip h3{margin:0 0 6px;font-size:16px}.clip p{margin:6px 0}.clip button{margin-top:8px}.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#1d3553;color:#bfdbfe;font-size:12px}
+a{color:#93c5fd}.hidden{display:none!important}.warn{color:#fbbf24}.good{color:var(--good)}footer{color:#718096;font-size:12px;text-align:center;padding:18px}
+@media(max-width:560px){.row{grid-template-columns:1fr}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="hero">
+  <div class="tag">Universal AI Clipper</div>
+  <h1>Smart Clip Maker <span class="pill">V4</span></h1>
+  <p>पूरा भिडियो बुझेर सबैभन्दा उपयोगी ५ वटा फरक क्लिपका समय छान्ने प्रयास गर्छ।</p>
+ </header>
+
+ <section class="panel">
+  <label for="videoFile">१. आफ्नो भिडियो छान्नुहोस्</label>
+  <input id="videoFile" type="file" accept="video/*">
+  <div id="videoMeta" class="small">भिडियो छानेपछि यसको अवधि र आकार देखिन्छ।</div>
+  <video id="sourceVideo" controls playsinline class="hidden"></video>
+  <div class="row">
+   <div>
+    <label for="clipLength">२. प्रत्येक क्लिपको अवधि</label>
+    <select id="clipLength">
+     <option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option>
+    </select>
+   </div>
+   <div>
+    <label for="language">AI सुझावको भाषा</label>
+    <select id="language"><option value="Nepali">नेपाली</option><option value="English">English</option><option value="Both">नेपाली + English</option></select>
+   </div>
+  </div>
+  <button id="analyzeBtn" disabled>पूरा भिडियो AI बाट विश्लेषण गर्नुहोस्</button>
+  <div id="status" class="status">पहिले भिडियो छान्नुहोस्।</div>
+ </section>
+
+ <section id="resultsPanel" class="panel hidden">
+  <h2>AI ले छानेका उत्कृष्ट क्लिपहरू</h2>
+  <p class="small">क्लिपहरू भिडियोको मुख्य विषय, रोचक क्षण र स्पष्ट सुरुवात/अन्त्यका आधारमा छानिएका हुन्। डाउनलोड गर्दा ब्राउजरले WebM फाइल बनाउँछ।</p>
+  <div id="clips"></div>
+ </section>
+ <section class="panel">
+  <strong>महत्त्वपूर्ण जानकारी</strong>
+  <p class="small">AI विश्लेषणका लागि भिडियो Google Gemini API मा पठाइन्छ। भिडियो Google मा प्रशोधन हुन्छ। यो संस्करणले मूल दृश्यको अनुपात र अडियो जोगाउने प्रयास गर्छ, तर डाउनलोड गरिएको WebM पुनः encode हुन्छ—bit-for-bit original MP4 होइन। ठूला भिडियोमा मोबाइलको मेमोरी, नेटवर्क, Gemini usage limit वा Netlify Function समयसीमा लागू हुन सक्छ।</p>
+ </section>
+ <footer>Smart Clip Maker V4 · Personal use prototype</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let selectedFile=null, sourceUrl=null, videoDuration=0, clips=[];
+function setStatus(t){$('status').textContent=t}
+function fmt(s){s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+$('videoFile').addEventListener('change',()=>{
+ const f=$('videoFile').files[0]; if(!f)return;
+ if(!f.type.startsWith('video/')){setStatus('कृपया भिडियो फाइल छान्नुहोस्।');return}
+ selectedFile=f; if(sourceUrl)URL.revokeObjectURL(sourceUrl); sourceUrl=URL.createObjectURL(f);
+ const v=$('sourceVideo');v.src=sourceUrl;v.classList.remove('hidden');
+ v.onloadedmetadata=()=>{videoDuration=v.duration;$('videoMeta').textContent=`${f.name} · ${fmt(videoDuration)} · ${(f.size/1024/1024).toFixed(1)} MB · ${v.videoWidth}×${v.videoHeight}`;$('analyzeBtn').disabled=false;setStatus('भिडियो तयार भयो। अब AI विश्लेषण सुरु गर्न सक्नुहुन्छ।')};
+});
+async function api(body){
+ const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({error:'Server बाट बुझ्न नसकिने उत्तर आयो'}));
+ if(!r.ok)throw new Error(j.error||`Server error ${r.status}`);return j;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('analyzeBtn').addEventListener('click',async()=>{
+ if(!selectedFile)return;
+ const btn=$('analyzeBtn');btn.disabled=true;$('resultsPanel').classList.add('hidden');
+ try{
+  setStatus('चरण १/३: सुरक्षित Upload URL तयार गर्दैछु…');
+  const start=await api({action:'start-upload',name:selectedFile.name,mimeType:selectedFile.type||'video/mp4',size:selectedFile.size});
+  setStatus('चरण २/३: भिडियो Google Gemini मा Upload हुँदैछ। फाइल ठूलो भए समय लाग्न सक्छ…');
+  const up=await fetch(start.uploadUrl,{method:'POST',headers:{'X-Goog-Upload-Offset':'0','X-Goog-Upload-Command':'upload, finalize'},body:selectedFile});
+  if(!up.ok)throw new Error('Google मा भिडियो Upload हुन सकेन। नेटवर्क वा फाइल आकार जाँच्नुहोस्।');
+  const fileInfo=await up.json(); const fileName=fileInfo.file?.name;
+  if(!fileName||!fileInfo.file?.uri)throw new Error('Google ले भिडियोको URI दिएन।');
+  let state=fileInfo.file.state||'PROCESSING';
+  for(let i=0;i<72 && state!=='ACTIVE';i++){
+    if(state==='FAILED')throw new Error('Google ले भिडियो प्रशोधन गर्न सकेन। अर्को भिडियो प्रयास गर्नुहोस्।');
+    setStatus(`Google ले भिडियो तयार गर्दैछ… (${i+1}/72)`);
+    await sleep(5000);
+    const st=await api({action:'file-status',fileName});state=st.state;
+  }
+  if(state!=='ACTIVE')throw new Error('भिडियो तयार हुन धेरै समय लाग्यो। केही समयपछि फेरि प्रयास गर्नुहोस्।');
+  setStatus('चरण ३/३: Gemini ले पूरा भिडियो हेरेर उत्कृष्ट ५ क्षण खोज्दैछ…');
+  const result=await api({action:'analyze',fileUri:fileInfo.file.uri,mimeType:fileInfo.file.mimeType||selectedFile.type||'video/mp4',duration:videoDuration,clipSeconds:Number($('clipLength').value),language:$('language').value});
+  clips=(result.clips||[]).slice(0,5);
+  if(!clips.length)throw new Error('AI ले उपयुक्त क्लिप फेला पार्न सकेन।');
+  renderClips();$('resultsPanel').classList.remove('hidden');setStatus(`विश्लेषण पूरा भयो। ${clips.length} वटा क्लिप तयार भए।`);
+ }catch(e){setStatus('समस्या: '+e.message+'\nफेरि प्रयास गर्न सक्नुहुन्छ।')}
+ finally{btn.disabled=false}
+});
+function renderClips(){
+ const root=$('clips');root.innerHTML='';
+ clips.forEach((c,i)=>{
+  const s=Math.max(0,Math.min(videoDuration-0.2,Number(c.start)));
+  const e=Math.max(s+1,Math.min(videoDuration,Number(c.end)));
+  const el=document.createElement('div');el.className='clip';
+  const h=document.createElement('h3');h.textContent=`${i+1}. ${c.title||'मुख्य क्षण'}`;
+  const time=document.createElement('span');time.className='pill';time.textContent=`${fmt(s)} – ${fmt(e)} · ${Math.round(e-s)} sec`;
+  const p=document.createElement('p');p.textContent=c.reason||'AI ले यो क्षण छनोट गरेको छ।';
+  const hook=document.createElement('p');hook.className='small';hook.textContent='Hook: '+(c.hook||'—');
+  const b=document.createElement('button');b.textContent='यो क्लिप Download गर्नुहोस्';b.addEventListener('click',()=>exportClip(s,e,i,b));
+  el.append(h,time,p,hook,b);root.append(el);
+ });
+}
+async function exportClip(start,end,index,button){
+ const v=$('sourceVideo');if(!v.captureStream){setStatus('यो Chrome संस्करणमा video capture उपलब्ध छैन। Chrome अपडेट गरेर प्रयास गर्नुहोस्.');return}
+ button.disabled=true;button.textContent='क्लिप तयार हुँदैछ…';
+ try{
+  const stream=v.captureStream();
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime)throw new Error('यो ब्राउजरमा WebM Export उपलब्ध छैन।');
+  const chunks=[];const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.min(12000000,Math.max(2500000,v.videoWidth*v.videoHeight*3))});
+  const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Recording रोकियो।'))});
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  v.pause();
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{v.removeEventListener('seeked',done);reject(new Error('Video seek timeout'))},10000);
+   const done=()=>{clearTimeout(timer);v.removeEventListener('seeked',done);resolve()};
+   v.addEventListener('seeked',done,{once:true});
+   v.currentTime=start;
+  });
+  const audioTracks=stream.getAudioTracks();
+  recorder.start(500);await v.play();
+  await new Promise((resolve,reject)=>{
+   let done=false;const finish=()=>{if(done)return;done=true;v.removeEventListener('timeupdate',check);v.removeEventListener('ended',finish);clearTimeout(safety);try{v.pause();if(recorder.state!=='inactive')recorder.stop()}catch{}resolve()};
+   const check=()=>{if(v.currentTime>=end)finish()};
+   const safety=setTimeout(finish,Math.max(20000,(end-start)*2500));
+   v.addEventListener('timeupdate',check);v.addEventListener('ended',finish);
+  });
+  await stopped;stream.getTracks().forEach(t=>t.stop());
+  const blob=new Blob(chunks,{type:mime});if(!blob.size)throw new Error('क्लिप खाली आयो।');
+  const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=`smart-clip-${index+1}-${Math.round(start)}s.webm`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  button.textContent='Download भयो ✓';
+ }catch(e){setStatus('Export समस्या: '+e.message);button.textContent='फेरि Download गर्नुहोस्'}
+ finally{button.disabled=false}
+}
+</script>
+</body></html>
