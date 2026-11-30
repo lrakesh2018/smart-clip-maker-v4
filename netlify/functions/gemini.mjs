@@ -261,32 +261,32 @@ Do not invent dialogue, facts, scenes or timestamps.
 `;
 
       const r = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        {
-          method: "POST",
-          headers: {
-            "x-goog-api-key": key,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                {
-                  fileData: {
-                    mimeType: String(body.mimeType || "video/mp4"),
-                    fileUri: uri
-                  }
-                },
-                { text: prompt }
-              ]
-            }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.2
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+  {
+    method: "POST",
+    headers: {
+      "x-goog-api-key": key,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          {
+            fileData: {
+              mimeType: String(body.mimeType || "video/mp4"),
+              fileUri: uri
             }
-          })
-        }
-      );
+          },
+          { text: prompt }
+        ]
+      }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.2
+      }
+    })
+  }
+);
 
       const j = await r.json();
 
