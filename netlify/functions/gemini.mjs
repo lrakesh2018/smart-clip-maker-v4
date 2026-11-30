@@ -19,6 +19,7 @@ export default async (req) => {
   }
 
   try {
+   
     // 1. START GEMINI RESUMABLE UPLOAD
     if (body.action === "start-upload") {
       const size = Number(body.size || 0);
@@ -67,6 +68,7 @@ export default async (req) => {
 
       return Response.json({ uploadUrl });
     }
+
 
     // 2. CHECK FILE PROCESSING STATUS
     if (body.action === "file-status") {
