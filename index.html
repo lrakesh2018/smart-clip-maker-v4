@@ -82,9 +82,34 @@ $('analyzeBtn').addEventListener('click',async()=>{
   setStatus('चरण १/३: सुरक्षित Upload URL तयार गर्दैछु…');
   const start=await api({action:'start-upload',name:selectedFile.name,mimeType:selectedFile.type||'video/mp4',size:selectedFile.size});
   setStatus('चरण २/३: भिडियो Google Gemini मा Upload हुँदैछ। फाइल ठूलो भए समय लाग्न सक्छ…');
-  const up=await fetch(start.uploadUrl,{method:'POST',headers:{'X-Goog-Upload-Offset':'0','X-Goog-Upload-Command':'upload, finalize'},body:selectedFile});
-  if(!up.ok)throw new Error('Google मा भिडियो Upload हुन सकेन। नेटवर्क वा फाइल आकार जाँच्नुहोस्।');
-  const fileInfo=await up.json(); const fileName=fileInfo.file?.name;
+  const fileInfo=await new Promise((resolve,reject)=>{
+ const xhr=new XMLHttpRequest();
+ xhr.open('POST',start.uploadUrl,true);
+ xhr.setRequestHeader('X-Goog-Upload-Offset','0');
+ xhr.setRequestHeader('X-Goog-Upload-Command','upload, finalize');
+
+ xhr.upload.onprogress=e=>{
+  if(e.lengthComputable){
+   const percent=Math.round(e.loaded/e.total*100);
+   const mb=(e.loaded/1024/1024).toFixed(1);
+   const total=(e.total/1024/1024).toFixed(1);
+   setStatus(`Google Upload: ${percent}% (${mb}/${total} MB)`);
+  }
+ };
+
+ xhr.onload=()=>{
+  if(xhr.status>=200&&xhr.status<300){
+   try{resolve(JSON.parse(xhr.responseText))}
+   catch{reject(new Error('Google को उत्तर पढ्न सकिएन।'))}
+  }else{
+   reject(new Error('Google Upload HTTP '+xhr.status+': '+xhr.responseText.slice(0,300)));
+  }
+ };
+
+ xhr.onerror=()=>reject(new Error('Google Upload Network/CORS समस्या।'));
+ xhr.onabort=()=>reject(new Error('Upload रोकियो।'));
+ xhr.send(selectedFile);
+}); const fileName=fileInfo.file?.name;
   if(!fileName||!fileInfo.file?.uri)throw new Error('Google ले भिडियोको URI दिएन।');
   let state=fileInfo.file.state||'PROCESSING';
   for(let i=0;i<72 && state!=='ACTIVE';i++){
