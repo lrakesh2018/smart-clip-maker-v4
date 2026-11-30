@@ -31,7 +31,7 @@ export default async (req) => {
       }
 
       const mime = String(body.mimeType || "video/mp4").slice(0, 100);
-
+      const origin = req.headers.get("origin");
       const r = await fetch(
         "https://generativelanguage.googleapis.com/upload/v1beta/files",
         {
@@ -39,6 +39,7 @@ export default async (req) => {
           headers: {
             "x-goog-api-key": key,
             "X-Goog-Upload-Protocol": "resumable",
+            ...(origin ? { "Origin": origin } : {}),
             "X-Goog-Upload-Command": "start",
             "X-Goog-Upload-Header-Content-Length": String(size),
             "X-Goog-Upload-Header-Content-Type": mime,
@@ -227,12 +228,12 @@ STRICT TIMING RULES:
 
 
 LANGUAGE:
+- Selected output language: ${language}
 - If language is Nepali, write all titles, hooks and reasons in natural, fluent Nepali.
 - If language is English, write everything in clear, engaging English.
 - If language is Both, provide both Nepali and English versions for every title, hook and reason.
 - Never mix languages randomly.
 - Preserve historical names, dates and factual accuracy.
-
 OUTPUT:
 Return ONLY valid JSON.
 Do not use Markdown or explanations outside JSON.
