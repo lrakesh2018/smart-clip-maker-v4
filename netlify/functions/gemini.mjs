@@ -178,10 +178,23 @@ Evaluate each candidate using these priorities:
 A strong hook should make viewers want to know what happens next.
 Prefer surprising questions, mysteries, contradictions, discoveries and powerful statements when they are genuinely supported by the video.
 
+
 STEP 4 — SELECT THE BEST CLIPS
-Choose up to FIVE highest-quality candidates.
-Return fewer than five if fewer than five genuinely good moments exist.
-Do not select repetitive moments or clips covering the same information.
+
+Select up to FIVE strongest candidates based on their actual quality scores.
+
+STRICT SELECTION RULES:
+
+- Every selected clip must cover a different interesting fact, event, mystery or story.
+- Never select two clips that explain the same historical information.
+- Select clips from different parts of the video whenever possible.
+- Do not select five clips just to fill the limit.
+- Return fewer clips if there are not enough excellent moments.
+- Prefer clips with a powerful opening, meaningful information and a satisfying ending.
+- Each clip must make sense independently without requiring viewers to watch the full video.
+- Prioritize genuine viewer curiosity over sensational or misleading hooks.
+- Keep the original meaning and historical accuracy of the narration.
+- Rank the final clips from strongest to weakest.
 
 STEP 5 — PRECISE CLIP BOUNDARIES
 Each clip should be approximately ${seconds} seconds.
