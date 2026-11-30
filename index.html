@@ -7,281 +7,326 @@
 <title>Smart Clip Maker V4</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121c2d;--muted:#9caec4;--line:#29384d;--accent:#60a5fa;--good:#34d399}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2d);color:#f3f6fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:900px;margin:auto;padding:20px 14px 48px}.hero{padding:18px 4px 12px}.tag{color:#93c5fd;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-h1{font-size:clamp(26px,6vw,38px);margin:7px 0}p{color:var(--muted);line-height:1.55}.panel{background:rgba(18,28,45,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 28px #0002}
-label{display:block;font-weight:650;margin:12px 0 7px}input,select,button{font:inherit}input[type=file],select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1423;color:#fff}
-button{border:0;border-radius:12px;padding:13px 16px;background:var(--accent);color:#07111f;font-weight:750;cursor:pointer;width:100%;margin-top:12px}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#25364e;color:#e7eef8}.small{font-size:12px;color:var(--muted)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.status{padding:12px;border-radius:12px;background:#0b1423;border:1px solid var(--line);color:#cbd5e1;margin-top:12px;white-space:pre-wrap}
-video{width:100%;max-height:340px;background:#000;border-radius:12px;margin-top:10px}.clip{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0;background:#0d1727}.clip h3{margin:0 0 6px;font-size:16px}.clip p{margin:6px 0}.clip button{margin-top:8px}.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#1d3553;color:#bfdbfe;font-size:12px}
-a{color:#93c5fd}.hidden{display:none!important}.warn{color:#fbbf24}.good{color:var(--good)}footer{color:#718096;font-size:12px;text-align:center;padding:18px}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2d);color:#f3f6fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:20px 14px 48px}
+.hero{padding:18px 4px 12px}
+.tag{color:#93c5fd;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(26px,6vw,38px);margin:7px 0}
+p{color:var(--muted);line-height:1.55}
+.panel{background:rgba(18,28,45,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 28px #0002}
+label{display:block;font-weight:650;margin:12px 0 7px}
+input,select,button{font:inherit}
+input[type=file],select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1423;color:#fff}
+button{border:0;border-radius:12px;padding:13px 16px;background:var(--accent);color:#07111f;font-weight:750;cursor:pointer;width:100%;margin-top:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:12px;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{padding:12px;border-radius:12px;background:#0b1423;border:1px solid var(--line);color:#cbd5e1;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+video{width:100%;max-height:340px;background:#000;border-radius:12px;margin-top:10px}
+.clip{border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0;background:#0d1727}
+.clip h3{margin:0 0 6px;font-size:16px}
+.clip p{margin:6px 0}
+.clip button{margin-top:8px}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#1d3553;color:#bfdbfe;font-size:12px}
+.hidden{display:none!important}
+footer{color:#718096;font-size:12px;text-align:center;padding:18px}
 @media(max-width:560px){.row{grid-template-columns:1fr}.panel{padding:13px}}
 </style>
 </head>
 <body>
 <main>
- <header class="hero">
-  <div class="tag">Universal AI Clipper</div>
-  <h1>Smart Clip Maker <span class="pill">V4</span></h1>
-  <p>पूरा भिडियो बुझेर सबैभन्दा उपयोगी ५ वटा फरक क्लिपका समय छान्ने प्रयास गर्छ।</p>
- </header>
+<header class="hero">
+<div class="tag">Universal AI Clipper</div>
+<h1>Smart Clip Maker <span class="pill">V4</span></h1>
+<p>पूरा भिडियो बुझेर सबैभन्दा उपयोगी ५ वटा फरक क्लिपका समय छान्ने प्रयास गर्छ।</p>
+</header>
 
- <section class="panel">
-  <label for="videoFile">१. आफ्नो भिडियो छान्नुहोस्</label>
-  <input id="videoFile" type="file" accept="video/*">
-  <div id="videoMeta" class="small">भिडियो छानेपछि यसको अवधि र आकार देखिन्छ।</div>
-  <video id="sourceVideo" controls playsinline class="hidden"></video>
-  <div class="row">
-   <div>
-    <label for="clipLength">२. प्रत्येक क्लिपको अवधि</label>
-    <select id="clipLength">
-     <option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option>
-    </select>
-   </div>
-   <div>
-    <label for="language">AI सुझावको भाषा</label>
-    <select id="language"><option value="Nepali">नेपाली</option><option value="English">English</option><option value="Both">नेपाली + English</option></select>
-   </div>
-  </div>
-  <button id="analyzeBtn" disabled>पूरा भिडियो AI बाट विश्लेषण गर्नुहोस्</button>
-  <div id="status" class="status">पहिले भिडियो छान्नुहोस्।</div>
- </section>
+<section class="panel">
+<label for="videoFile">१. आफ्नो भिडियो छान्नुहोस्</label>
+<input id="videoFile" type="file" accept="video/*">
+<div id="videoMeta" class="small">भिडियो छानेपछि अवधि र आकार देखिन्छ।</div>
+<video id="sourceVideo" controls playsinline class="hidden"></video>
+<div class="row">
+<div>
+<label for="clipLength">२. प्रत्येक क्लिपको अवधि</label>
+<select id="clipLength">
+<option value="15">15 seconds</option><option value="30" selected>30 seconds</option>
+<option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option>
+</select>
+</div>
+<div>
+<label for="language">AI सुझावको भाषा</label>
+<select id="language">
+<option value="Nepali">नेपाली</option><option value="English">English</option><option value="Both">नेपाली + English</option>
+</select>
+</div>
+</div>
+<button id="analyzeBtn" disabled>पूरा भिडियो AI बाट विश्लेषण गर्नुहोस्</button>
+<div id="status" class="status">पहिले भिडियो छान्नुहोस्।</div>
+</section>
 
- <section id="resultsPanel" class="panel hidden">
-  <h2>AI ले छानेका उत्कृष्ट क्लिपहरू</h2>
-  <p class="small">क्लिपहरू भिडियोको मुख्य विषय, रोचक क्षण र स्पष्ट सुरुवात/अन्त्यका आधारमा छानिएका हुन्। डाउनलोड गर्दा ब्राउजरले WebM फाइल बनाउँछ।</p>
-  <div id="clips"></div>
- </section>
- <section class="panel">
-  <strong>महत्त्वपूर्ण जानकारी</strong>
-  <p class="small">AI विश्लेषणका लागि भिडियो Google Gemini API मा पठाइन्छ। भिडियो Google मा प्रशोधन हुन्छ। यो संस्करणले मूल दृश्यको अनुपात र अडियो जोगाउने प्रयास गर्छ, तर डाउनलोड गरिएको WebM पुनः encode हुन्छ—bit-for-bit original MP4 होइन। ठूला भिडियोमा मोबाइलको मेमोरी, नेटवर्क, Gemini usage limit वा Netlify Function समयसीमा लागू हुन सक्छ।</p>
- </section>
- <footer>Smart Clip Maker V4 · Personal use prototype</footer>
+<section id="resultsPanel" class="panel hidden">
+<h2>AI ले छानेका उत्कृष्ट क्लिपहरू</h2>
+<p class="small">क्लिपहरू भिडियोको मुख्य विषय, रोचक क्षण र स्पष्ट सुरुवात/अन्त्यका आधारमा छानिएका हुन्। डाउनलोड गर्दा WebM फाइल बनाइन्छ।</p>
+<div id="clips"></div>
+</section>
+
+<section class="panel">
+<strong>Smart Tracking जानकारी</strong>
+<p class="small">व्यक्ति पत्ता लागेमा 9:16 फ्रेममा उसलाई केन्द्रमा राख्ने प्रयास हुन्छ। व्यक्ति पत्ता नलागेमा Blur Background प्रयोग हुन्छ। यो प्रारम्भिक Tracking सुविधा हो; हरेक दृश्यमा सही व्यक्ति पछ्याउने ग्यारेन्टी छैन।</p>
+</section>
+
+<section class="panel">
+<strong>महत्त्वपूर्ण जानकारी</strong>
+<p class="small">AI विश्लेषणका लागि भिडियो Google Gemini API मा पठाइन्छ। भिडियो Google मा प्रशोधन हुन्छ। डाउनलोड गरिएको WebM पुनः encode हुन्छ, bit-for-bit original MP4 होइन। ठूला भिडियोमा मोबाइलको मेमोरी, नेटवर्क, Gemini usage limit वा Netlify Function सीमा लागू हुन सक्छ।</p>
+</section>
+<footer>Smart Clip Maker V4 · Personal use prototype</footer>
 </main>
+
 <script>
-const $ = id => document.getElementById(id);
-let selectedFile=null, sourceUrl=null, videoDuration=0, clips=[];
+const $=id=>document.getElementById(id);
+let selectedFile=null,sourceUrl=null,videoDuration=0,clips=[];
 function setStatus(t){$('status').textContent=t}
 function fmt(s){s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
-$('videoFile').addEventListener('change',()=>{
- const f=$('videoFile').files[0]; if(!f)return;
- if(!f.type.startsWith('video/')){setStatus('कृपया भिडियो फाइल छान्नुहोस्।');return}
- selectedFile=f; if(sourceUrl)URL.revokeObjectURL(sourceUrl); sourceUrl=URL.createObjectURL(f);
- const v=$('sourceVideo');v.src=sourceUrl;v.classList.remove('hidden');
- v.onloadedmetadata=()=>{videoDuration=v.duration;$('videoMeta').textContent=`${f.name} · ${fmt(videoDuration)} · ${(f.size/1024/1024).toFixed(1)} MB · ${v.videoWidth}×${v.videoHeight}`;$('analyzeBtn').disabled=false;setStatus('भिडियो तयार भयो। अब AI विश्लेषण सुरु गर्न सक्नुहुन्छ।')};
-});
-async function api(body){
- const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const j=await r.json().catch(()=>({error:'Server बाट बुझ्न नसकिने उत्तर आयो'}));
- if(!r.ok)throw new Error(j.error||`Server error ${r.status}`);return j;
-}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-$('analyzeBtn').addEventListener('click',async()=>{
- if(!selectedFile)return;
- const btn=$('analyzeBtn');btn.disabled=true;$('resultsPanel').classList.add('hidden');
- try{
-  setStatus('चरण १/३: सुरक्षित Upload URL तयार गर्दैछु…');
-  const start=await api({action:'start-upload',name:selectedFile.name,mimeType:selectedFile.type||'video/mp4',size:selectedFile.size});
-  setStatus('चरण २/३: भिडियो Google Gemini मा Upload हुँदैछ। फाइल ठूलो भए समय लाग्न सक्छ…');
-  const fileInfo=await new Promise((resolve,reject)=>{
- const xhr=new XMLHttpRequest();
- xhr.open('POST',start.uploadUrl,true);
- xhr.setRequestHeader('X-Goog-Upload-Offset','0');
- xhr.setRequestHeader('X-Goog-Upload-Command','upload, finalize');
 
- xhr.upload.onprogress=e=>{
-  if(e.lengthComputable){
-   const percent=Math.round(e.loaded/e.total*100);
-   const mb=(e.loaded/1024/1024).toFixed(1);
-   const total=(e.total/1024/1024).toFixed(1);
-   setStatus(`Google Upload: ${percent}% (${mb}/${total} MB)`);
-  }
- };
-
- xhr.onload=()=>{
-  if(xhr.status>=200&&xhr.status<300){
-   try{resolve(JSON.parse(xhr.responseText))}
-   catch{reject(new Error('Google को उत्तर पढ्न सकिएन।'))}
-  }else{
-   reject(new Error('Google Upload HTTP '+xhr.status+': '+xhr.responseText.slice(0,300)));
-  }
- };
-
- xhr.onerror=()=>reject(new Error('Google Upload Network/CORS समस्या।'));
- xhr.onabort=()=>reject(new Error('Upload रोकियो।'));
- xhr.send(selectedFile);
-}); const fileName=fileInfo.file?.name;
-  if(!fileName||!fileInfo.file?.uri)throw new Error('Google ले भिडियोको URI दिएन।');
-  let state=fileInfo.file.state||'PROCESSING';
-  for(let i=0;i<72 && state!=='ACTIVE';i++){
-    if(state==='FAILED')throw new Error('Google ले भिडियो प्रशोधन गर्न सकेन। अर्को भिडियो प्रयास गर्नुहोस्।');
-    setStatus(`Google ले भिडियो तयार गर्दैछ… (${i+1}/72)`);
-    await sleep(5000);
-    const st=await api({action:'file-status',fileName});state=st.state;
-  }
-  if(state!=='ACTIVE')throw new Error('भिडियो तयार हुन धेरै समय लाग्यो। केही समयपछि फेरि प्रयास गर्नुहोस्।');
-  setStatus('चरण ३/३: Gemini ले पूरा भिडियो हेरेर उत्कृष्ट ५ क्षण खोज्दैछ…');
-  const result=await api({action:'analyze',fileUri:fileInfo.file.uri,mimeType:fileInfo.file.mimeType||selectedFile.type||'video/mp4',duration:videoDuration,clipSeconds:Number($('clipLength').value),language:$('language').value});
-  clips=(result.clips||[]).slice(0,5);
-  if(!clips.length)throw new Error('AI ले उपयुक्त क्लिप फेला पार्न सकेन।');
-  renderClips();$('resultsPanel').classList.remove('hidden');setStatus(`विश्लेषण पूरा भयो। ${clips.length} वटा क्लिप तयार भए।`);
- }catch(e){setStatus('समस्या: '+e.message+'\nफेरि प्रयास गर्न सक्नुहुन्छ।')}
- finally{btn.disabled=false}
+$('videoFile').addEventListener('change',()=>{
+const f=$('videoFile').files[0];if(!f)return;
+if(!f.type.startsWith('video/')){setStatus('कृपया भिडियो फाइल छान्नुहोस्।');return}
+selectedFile=f;
+if(sourceUrl)URL.revokeObjectURL(sourceUrl);
+sourceUrl=URL.createObjectURL(f);
+const v=$('sourceVideo');v.src=sourceUrl;v.classList.remove('hidden');
+v.onloadedmetadata=()=>{
+videoDuration=v.duration;
+$('videoMeta').textContent=`${f.name} · ${fmt(videoDuration)} · ${(f.size/1024/1024).toFixed(1)} MB · ${v.videoWidth}×${v.videoHeight}`;
+$('analyzeBtn').disabled=false;
+setStatus('भिडियो तयार भयो। अब AI विश्लेषण सुरु गर्न सक्नुहुन्छ।');
+};
 });
+
+async function api(body){
+const r=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const j=await r.json().catch(()=>({error:'Server बाट बुझ्न नसकिने उत्तर आयो'}));
+if(!r.ok)throw new Error(j.error||`Server error ${r.status}`);
+return j;
+}
+
+$('analyzeBtn').addEventListener('click',async()=>{
+if(!selectedFile)return;
+const btn=$('analyzeBtn');btn.disabled=true;$('resultsPanel').classList.add('hidden');
+try{
+setStatus('चरण १/३: सुरक्षित Upload URL तयार गर्दैछु…');
+const start=await api({action:'start-upload',name:selectedFile.name,mimeType:selectedFile.type||'video/mp4',size:selectedFile.size});
+if(!start.uploadUrl)throw new Error('Upload URL प्राप्त भएन।');
+setStatus('चरण २/३: Google Gemini मा भिडियो Upload हुँदैछ…');
+const fileInfo=await new Promise((resolve,reject)=>{
+const xhr=new XMLHttpRequest();
+xhr.open('POST',start.uploadUrl,true);
+xhr.setRequestHeader('X-Goog-Upload-Offset','0');
+xhr.setRequestHeader('X-Goog-Upload-Command','upload, finalize');
+xhr.upload.onprogress=e=>{
+if(e.lengthComputable){
+const percent=Math.round(e.loaded/e.total*100);
+setStatus(`Google Upload: ${percent}% (${(e.loaded/1048576).toFixed(1)}/${(e.total/1048576).toFixed(1)} MB)`);
+}
+};
+xhr.onload=()=>{
+if(xhr.status>=200&&xhr.status<300){
+try{resolve(JSON.parse(xhr.responseText))}
+catch{reject(new Error('Google को उत्तर पढ्न सकिएन।'))}
+}else reject(new Error('Google Upload HTTP '+xhr.status+': '+xhr.responseText.slice(0,250)));
+};
+xhr.onerror=()=>reject(new Error('Google Upload Network/CORS समस्या।'));
+xhr.onabort=()=>reject(new Error('Upload रोकियो।'));
+xhr.send(selectedFile);
+});
+const fileName=fileInfo.file?.name;
+if(!fileName||!fileInfo.file?.uri)throw new Error('Google ले भिडियोको URI दिएन।');
+let state=fileInfo.file.state||'PROCESSING';
+for(let i=0;i<72&&state!=='ACTIVE';i++){
+if(state==='FAILED')throw new Error('Google ले भिडियो प्रशोधन गर्न सकेन।');
+setStatus(`Google ले भिडियो तयार गर्दैछ… (${i+1}/72)`);
+await sleep(5000);
+const st=await api({action:'file-status',fileName});state=st.state;
+}
+if(state!=='ACTIVE')throw new Error('भिडियो तयार हुन धेरै समय लाग्यो।');
+setStatus('चरण ३/३: Gemini ले पूरा भिडियो विश्लेषण गर्दैछ…');
+const result=await api({
+action:'analyze',fileUri:fileInfo.file.uri,
+mimeType:fileInfo.file.mimeType||selectedFile.type||'video/mp4',
+duration:videoDuration,clipSeconds:Number($('clipLength').value),
+language:$('language').value
+});
+clips=(result.clips||[]).slice(0,5);
+if(!clips.length)throw new Error('AI ले उपयुक्त क्लिप फेला पार्न सकेन।');
+renderClips();$('resultsPanel').classList.remove('hidden');
+setStatus(`विश्लेषण पूरा भयो। ${clips.length} वटा क्लिप तयार भए।`);
+}catch(e){setStatus('समस्या: '+e.message+'\nफेरि प्रयास गर्न सक्नुहुन्छ।')}
+finally{btn.disabled=false}
+});
+
 function renderClips(){
- const root=$('clips');root.innerHTML='';
- clips.forEach((c,i)=>{
-  const s=Math.max(0,Math.min(videoDuration-0.2,Number(c.start)));
-  const e=Math.max(s+1,Math.min(videoDuration,Number(c.end)));
-  const el=document.createElement('div');el.className='clip';
-  const h=document.createElement('h3');h.textContent=`${i+1}. ${c.title||'मुख्य क्षण'}`;
-  const time=document.createElement('span');time.className='pill';time.textContent=`${fmt(s)} – ${fmt(e)} · ${Math.round(e-s)} sec`;
-  const p=document.createElement('p');p.textContent=c.reason||'AI ले यो क्षण छनोट गरेको छ।';
-  const hook=document.createElement('p');hook.className='small';hook.textContent='Hook: '+(c.hook||'—');
-  const b=document.createElement('button');b.textContent='यो क्लिप Download गर्नुहोस्';b.addEventListener('click',()=>exportClip(s,e,i,b));
-  el.append(h,time,p,hook,b);root.append(el);
- });
+const root=$('clips');root.innerHTML='';
+clips.forEach((c,i)=>{
+const s=Math.max(0,Math.min(videoDuration-0.2,Number(c.start)));
+const e=Math.max(s+1,Math.min(videoDuration,Number(c.end)));
+const el=document.createElement('div');el.className='clip';
+const h=document.createElement('h3');h.textContent=`${i+1}. ${c.title||'मुख्य क्षण'}`;
+const time=document.createElement('span');time.className='pill';time.textContent=`${fmt(s)} – ${fmt(e)} · ${Math.round(e-s)} sec`;
+const p=document.createElement('p');p.textContent=c.reason||'AI ले यो क्षण छनोट गरेको छ।';
+const hook=document.createElement('p');hook.className='small';hook.textContent='Hook: '+(c.hook||'—');
+const b=document.createElement('button');b.textContent='यो क्लिप Download गर्नुहोस्';
+b.addEventListener('click',()=>exportClip(s,e,i,b));
+el.append(h,time,p,hook,b);root.append(el);
+});
 }
 
 async function exportClip(start,end,index,button){
- const v=$('sourceVideo');
- if(!v.captureStream){
-  setStatus('यो Chrome मा Video Capture उपलब्ध छैन। Chrome अपडेट गर्नुहोस्।');
-  return;
- }
-
- button.disabled=true;
- button.textContent='9:16 क्लिप तयार हुँदैछ…';
-
- let sourceStream=null, outputStream=null, recorder=null, raf=0;
-
- try{
-  const canvas=document.createElement('canvas');
-  canvas.width=720;
-  canvas.height=1280;
-  const ctx=canvas.getContext('2d');
-
-  function drawFrame(){
-   if(v.readyState>=2){
-    const vw=v.videoWidth, vh=v.videoHeight;
-    const scale=Math.max(canvas.width/vw,canvas.height/vh);
-    const bw=vw*scale, bh=vh*scale;
-
-    ctx.save();
-    ctx.filter='blur(24px) brightness(0.55)';
-    ctx.drawImage(v,(canvas.width-bw)/2,(canvas.height-bh)/2,bw,bh);
-    ctx.restore();
-
-    const fit=Math.min(canvas.width/vw,canvas.height/vh);
-    const fw=vw*fit, fh=vh*fit;
-    ctx.drawImage(v,(canvas.width-fw)/2,(canvas.height-fh)/2,fw,fh);
-   }
-   raf=requestAnimationFrame(drawFrame);
-  }
-
-  const seekToStart=()=>new Promise((resolve,reject)=>{
-   if(Math.abs(v.currentTime-start)<0.05){resolve();return}
-   const timer=setTimeout(()=>{
-    v.removeEventListener('seeked',done);
-    reject(new Error('Video seek timeout'));
-   },15000);
-   const done=()=>{
-    clearTimeout(timer);
-    resolve();
-   };
-   v.addEventListener('seeked',done,{once:true});
-   v.currentTime=start;
-  });
-
-  v.pause();
-  await seekToStart();
-
-  sourceStream=v.captureStream();
-  const audioTracks=sourceStream.getAudioTracks();
-
-  drawFrame();
-
-  const canvasStream=canvas.captureStream(30);
-  outputStream=new MediaStream([
-   ...canvasStream.getVideoTracks(),
-   ...audioTracks
-  ]);
-
-  const mime=[
-   'video/webm;codecs=vp9,opus',
-   'video/webm;codecs=vp8,opus',
-   'video/webm'
-  ].find(t=>MediaRecorder.isTypeSupported(t));
-
-  if(!mime)throw new Error('WebM Export उपलब्ध छैन।');
-
-  const chunks=[];
-  recorder=new MediaRecorder(outputStream,{
-   mimeType:mime,
-   videoBitsPerSecond:4000000
-  });
-
-  recorder.ondataavailable=e=>{
-   if(e.data&&e.data.size)chunks.push(e.data);
-  };
-
-  const stopped=new Promise((resolve,reject)=>{
-   recorder.onstop=resolve;
-   recorder.onerror=()=>reject(new Error('Recording रोकियो।'));
-  });
-
-  recorder.start(500);
-  await v.play();
-
-  await new Promise((resolve,reject)=>{
-   let finished=false;
-   const finish=()=>{
-    if(finished)return;
-    finished=true;
-    clearInterval(checkTimer);
-    clearTimeout(safety);
-    v.pause();
-    if(recorder.state!=='inactive')recorder.stop();
-    resolve();
-   };
-
-   const checkTimer=setInterval(()=>{
-    if(v.currentTime>=end)finish();
-   },100);
-
-   const safety=setTimeout(finish,Math.max(30000,(end-start)*3000));
-  });
-
-  await stopped;
-
-  cancelAnimationFrame(raf);
-  outputStream.getTracks().forEach(t=>t.stop());
-  sourceStream.getTracks().forEach(t=>t.stop());
-
-  const blob=new Blob(chunks,{type:mime});
-  if(!blob.size)throw new Error('क्लिप खाली आयो।');
-
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=`smart-clip-${index+1}-9x16.webm`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  button.textContent='Download भयो ✓';
-
- }catch(e){
-  cancelAnimationFrame(raf);
-  if(recorder&&recorder.state!=='inactive')recorder.stop();
-  if(outputStream)outputStream.getTracks().forEach(t=>t.stop());
-  if(sourceStream)sourceStream.getTracks().forEach(t=>t.stop());
-  setStatus('Export समस्या: '+e.message);
-  button.textContent='फेरि Download गर्नुहोस्';
- }finally{
-  button.disabled=false;
- }
+const v=$('sourceVideo');
+if(!v.captureStream){setStatus('यो Chrome मा Video Capture उपलब्ध छैन।');return}
+button.disabled=true;button.textContent='क्लिप तयार हुँदैछ…';
+let sourceStream=null,canvasStream=null,outputStream=null,recorder=null,raf=0;
+try{
+const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;
+const ctx=canvas.getContext('2d');
+let trackingReady=false,lastDetection=0,hasDetection=false;
+let targetX=.5,targetY=.5,smoothX=.5,smoothY=.5;
+setStatus('Smart Tracking तयार गर्दैछु…');
+try{
+if(window.initSmartTracking){await window.initSmartTracking();trackingReady=true}
+}catch(err){console.warn('Tracking unavailable; blur fallback:',err)}
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+function drawBlur(){
+const vw=v.videoWidth,vh=v.videoHeight;
+const scale=Math.max(canvas.width/vw,canvas.height/vh);
+const bw=vw*scale,bh=vh*scale;
+ctx.save();ctx.filter='blur(24px) brightness(.55)';
+ctx.drawImage(v,(canvas.width-bw)/2,(canvas.height-bh)/2,bw,bh);
+ctx.restore();
+const fit=Math.min(canvas.width/vw,canvas.height/vh);
+const fw=vw*fit,fh=vh*fit;
+ctx.drawImage(v,(canvas.width-fw)/2,(canvas.height-fh)/2,fw,fh);
 }
-
+function drawFrame(){
+if(v.readyState>=2&&v.videoWidth&&v.videoHeight){
+if(trackingReady&&window.detectSmartSubject&&performance.now()-lastDetection>300){
+lastDetection=performance.now();
+try{
+const subject=window.detectSmartSubject(v);
+hasDetection=!!subject;
+if(subject){targetX=subject.centerX;targetY=subject.centerY}
+}catch(err){hasDetection=false}
+}
+if(hasDetection){
+smoothX+=(targetX-smoothX)*.18;smoothY+=(targetY-smoothY)*.18;
+const vw=v.videoWidth,vh=v.videoHeight,ratio=canvas.width/canvas.height;
+let cw,ch;
+if(vw/vh>ratio){ch=vh;cw=vh*ratio}else{cw=vw;ch=vw/ratio}
+const sx=clamp(smoothX*vw-cw/2,0,vw-cw);
+const sy=clamp(smoothY*vh-ch/2,0,vh-ch);
+ctx.drawImage(v,sx,sy,cw,ch,0,0,canvas.width,canvas.height);
+}else drawBlur();
+}
+raf=requestAnimationFrame(drawFrame);
+}
+const seek=()=>new Promise((resolve,reject)=>{
+if(Math.abs(v.currentTime-start)<.05){resolve();return}
+const timer=setTimeout(()=>{v.removeEventListener('seeked',done);reject(new Error('Video seek timeout'))},15000);
+const done=()=>{clearTimeout(timer);resolve()};
+v.addEventListener('seeked',done,{once:true});v.currentTime=start;
+});
+v.pause();await seek();
+sourceStream=v.captureStream();
+const audioTracks=sourceStream.getAudioTracks();
+drawFrame();
+canvasStream=canvas.captureStream(30);
+outputStream=new MediaStream([...canvasStream.getVideoTracks(),...audioTracks]);
+const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+if(!mime)throw new Error('WebM Export उपलब्ध छैन।');
+const chunks=[];
+recorder=new MediaRecorder(outputStream,{mimeType:mime,videoBitsPerSecond:4000000});
+recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+const stopped=new Promise((resolve,reject)=>{
+recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Recording रोकियो।'));
+});
+recorder.start(500);await v.play();
+setStatus('9:16 क्लिप तयार हुँदैछ…');
+await new Promise(resolve=>{
+let finished=false;
+const finish=()=>{
+if(finished)return;finished=true;
+clearInterval(checkTimer);clearTimeout(safety);v.pause();
+if(recorder.state!=='inactive')recorder.stop();
+resolve();
+};
+const checkTimer=setInterval(()=>{if(v.currentTime>=end)finish()},100);
+const safety=setTimeout(finish,Math.max(30000,(end-start)*3000));
+});
+await stopped;cancelAnimationFrame(raf);
+outputStream.getTracks().forEach(t=>t.stop());
+canvasStream.getTracks().forEach(t=>t.stop());
+sourceStream.getTracks().forEach(t=>t.stop());
+const blob=new Blob(chunks,{type:mime});
+if(!blob.size)throw new Error('क्लिप खाली आयो।');
+const url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download=`smart-clip-${index+1}-9x16.webm`;
+document.body.append(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),60000);
+button.textContent='Download भयो ✓';setStatus('क्लिप तयार भयो।');
+}catch(e){
+cancelAnimationFrame(raf);
+if(recorder&&recorder.state!=='inactive'){try{recorder.stop()}catch(err){}}
+if(outputStream)outputStream.getTracks().forEach(t=>t.stop());
+if(canvasStream)canvasStream.getTracks().forEach(t=>t.stop());
+if(sourceStream)sourceStream.getTracks().forEach(t=>t.stop());
+setStatus('Export समस्या: '+e.message);button.textContent='फेरि Download गर्नुहोस्';
+}finally{button.disabled=false}
+}
 </script>
-</body></html>
+
+<script type="module">
+import {FilesetResolver,ObjectDetector} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+let smartDetector=null,lastCenter=null;
+window.initSmartTracking=async function(){
+if(smartDetector)return true;
+const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+smartDetector=await ObjectDetector.createFromOptions(vision,{
+baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite"},
+runningMode:"VIDEO",scoreThreshold:.35,maxResults:5
+});
+return true;
+};
+window.detectSmartSubject=function(video){
+if(!smartDetector||video.readyState<2)return null;
+const result=smartDetector.detectForVideo(video,performance.now());
+const detections=result.detections||[];
+if(!detections.length){lastCenter=null;return null}
+const people=detections.filter(d=>d.categories?.[0]?.categoryName?.toLowerCase()==="person");
+const choices=people.length?people:detections;
+let chosen=null;
+if(lastCenter){
+let best=Infinity;
+for(const d of choices){
+const b=d.boundingBox,cx=(b.originX+b.width/2)/video.videoWidth,cy=(b.originY+b.height/2)/video.videoHeight;
+const dist=Math.hypot(cx-lastCenter.x,cy-lastCenter.y);
+if(dist<best){best=dist;chosen=d}
+}
+}
+if(!chosen){
+chosen=choices.reduce((best,d)=>{
+const b=d.boundingBox,area=b.width*b.height;
+return !best||area>best.area?{d,area}:best;
+},null)?.d;
+}
+if(!chosen)return null;
+const b=chosen.boundingBox;
+const centerX=(b.originX+b.width/2)/video.videoWidth;
+const centerY=(b.originY+b.height/2)/video.videoHeight;
+lastCenter={x:centerX,y:centerY};
+return {centerX,centerY};
+};
+</script>
+</body>
+</html>
