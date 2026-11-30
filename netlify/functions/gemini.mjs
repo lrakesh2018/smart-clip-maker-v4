@@ -86,15 +86,24 @@ export default async (req) => {
         }
       );
 
-      const j = await r.json();
+            const responseText = await r.text();
+
+      let j = {};
+      try {
+        j = JSON.parse(responseText);
+      } catch {
+        j = {};
+      }
 
       if (!r.ok) {
         return Response.json({
-          error: j.error?.message || "File status error"
+          error: `Google File Status HTTP ${r.status}: ${responseText.slice(0, 500)}`
         }, { status: r.status });
       }
 
-      return Response.json({ state: j.state || "PROCESSING" });
+      return Response.json({
+        state: j.state || "PROCESSING"
+      });
     }
 
     // 3. ANALYZE THE ENTIRE VIDEO AND SELECT THE BEST HOOKS
