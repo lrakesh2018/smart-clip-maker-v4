@@ -178,7 +178,7 @@ const time=document.createElement('span');time.className='pill';time.textContent
 const p=document.createElement('p');p.textContent=c.reason||'AI ले यो क्षण छनोट गरेको छ।';
 const hook=document.createElement('p');hook.className='small';hook.textContent='Hook: '+(c.hook||'—');
 const b=document.createElement('button');b.textContent='यो क्लिप Download गर्नुहोस्';
-b.addEventListener('click',()=>exportClip(s,e,i,b));
+b.addEventListener('click',()=>exportClip(s,e,i,b,Math.max(s,Math.min(e,Number(c.imageTime)||((s+e)/2)))));;
 el.append(h,time,p,hook,b);root.append(el);
 });
 }
