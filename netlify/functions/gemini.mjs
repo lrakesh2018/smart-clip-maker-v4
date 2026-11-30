@@ -272,8 +272,7 @@ Do not invent dialogue, facts, scenes or timestamps.
         end = Math.min(duration, end);
 
         const clipLength = end - start;
-
-        if (clipLength < Math.max(1, seconds - 2)) continue;
+        if (clipLength < Math.max(15, seconds - 2)) continue;
         if (clipLength > seconds + 2) continue;
         if (start >= duration || end <= start) continue;
 
