@@ -141,37 +141,147 @@ function renderClips(){
   el.append(h,time,p,hook,b);root.append(el);
  });
 }
+
 async function exportClip(start,end,index,button){
- const v=$('sourceVideo');if(!v.captureStream){setStatus('यो Chrome संस्करणमा video capture उपलब्ध छैन। Chrome अपडेट गरेर प्रयास गर्नुहोस्.');return}
- button.disabled=true;button.textContent='क्लिप तयार हुँदैछ…';
+ const v=$('sourceVideo');
+ if(!v.captureStream){
+  setStatus('यो Chrome मा Video Capture उपलब्ध छैन। Chrome अपडेट गर्नुहोस्।');
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent='9:16 क्लिप तयार हुँदैछ…';
+
+ let sourceStream=null, outputStream=null, recorder=null, raf=0;
+
  try{
-  const stream=v.captureStream();
-  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  if(!mime)throw new Error('यो ब्राउजरमा WebM Export उपलब्ध छैन।');
-  const chunks=[];const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.min(12000000,Math.max(2500000,v.videoWidth*v.videoHeight*3))});
-  const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Recording रोकियो।'))});
-  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  v.pause();
-  await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>{v.removeEventListener('seeked',done);reject(new Error('Video seek timeout'))},10000);
-   const done=()=>{clearTimeout(timer);v.removeEventListener('seeked',done);resolve()};
+  const canvas=document.createElement('canvas');
+  canvas.width=720;
+  canvas.height=1280;
+  const ctx=canvas.getContext('2d');
+
+  function drawFrame(){
+   if(v.readyState>=2){
+    const vw=v.videoWidth, vh=v.videoHeight;
+    const scale=Math.max(canvas.width/vw,canvas.height/vh);
+    const bw=vw*scale, bh=vh*scale;
+
+    ctx.save();
+    ctx.filter='blur(24px) brightness(0.55)';
+    ctx.drawImage(v,(canvas.width-bw)/2,(canvas.height-bh)/2,bw,bh);
+    ctx.restore();
+
+    const fit=Math.min(canvas.width/vw,canvas.height/vh);
+    const fw=vw*fit, fh=vh*fit;
+    ctx.drawImage(v,(canvas.width-fw)/2,(canvas.height-fh)/2,fw,fh);
+   }
+   raf=requestAnimationFrame(drawFrame);
+  }
+
+  const seekToStart=()=>new Promise((resolve,reject)=>{
+   if(Math.abs(v.currentTime-start)<0.05){resolve();return}
+   const timer=setTimeout(()=>{
+    v.removeEventListener('seeked',done);
+    reject(new Error('Video seek timeout'));
+   },15000);
+   const done=()=>{
+    clearTimeout(timer);
+    resolve();
+   };
    v.addEventListener('seeked',done,{once:true});
    v.currentTime=start;
   });
-  const audioTracks=stream.getAudioTracks();
-  recorder.start(500);await v.play();
-  await new Promise((resolve,reject)=>{
-   let done=false;const finish=()=>{if(done)return;done=true;v.removeEventListener('timeupdate',check);v.removeEventListener('ended',finish);clearTimeout(safety);try{v.pause();if(recorder.state!=='inactive')recorder.stop()}catch{}resolve()};
-   const check=()=>{if(v.currentTime>=end)finish()};
-   const safety=setTimeout(finish,Math.max(20000,(end-start)*2500));
-   v.addEventListener('timeupdate',check);v.addEventListener('ended',finish);
+
+  v.pause();
+  await seekToStart();
+
+  sourceStream=v.captureStream();
+  const audioTracks=sourceStream.getAudioTracks();
+
+  drawFrame();
+
+  const canvasStream=canvas.captureStream(30);
+  outputStream=new MediaStream([
+   ...canvasStream.getVideoTracks(),
+   ...audioTracks
+  ]);
+
+  const mime=[
+   'video/webm;codecs=vp9,opus',
+   'video/webm;codecs=vp8,opus',
+   'video/webm'
+  ].find(t=>MediaRecorder.isTypeSupported(t));
+
+  if(!mime)throw new Error('WebM Export उपलब्ध छैन।');
+
+  const chunks=[];
+  recorder=new MediaRecorder(outputStream,{
+   mimeType:mime,
+   videoBitsPerSecond:4000000
   });
-  await stopped;stream.getTracks().forEach(t=>t.stop());
-  const blob=new Blob(chunks,{type:mime});if(!blob.size)throw new Error('क्लिप खाली आयो।');
-  const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=`smart-clip-${index+1}-${Math.round(start)}s.webm`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+
+  recorder.ondataavailable=e=>{
+   if(e.data&&e.data.size)chunks.push(e.data);
+  };
+
+  const stopped=new Promise((resolve,reject)=>{
+   recorder.onstop=resolve;
+   recorder.onerror=()=>reject(new Error('Recording रोकियो।'));
+  });
+
+  recorder.start(500);
+  await v.play();
+
+  await new Promise((resolve,reject)=>{
+   let finished=false;
+   const finish=()=>{
+    if(finished)return;
+    finished=true;
+    clearInterval(checkTimer);
+    clearTimeout(safety);
+    v.pause();
+    if(recorder.state!=='inactive')recorder.stop();
+    resolve();
+   };
+
+   const checkTimer=setInterval(()=>{
+    if(v.currentTime>=end)finish();
+   },100);
+
+   const safety=setTimeout(finish,Math.max(30000,(end-start)*3000));
+  });
+
+  await stopped;
+
+  cancelAnimationFrame(raf);
+  outputStream.getTracks().forEach(t=>t.stop());
+  sourceStream.getTracks().forEach(t=>t.stop());
+
+  const blob=new Blob(chunks,{type:mime});
+  if(!blob.size)throw new Error('क्लिप खाली आयो।');
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`smart-clip-${index+1}-9x16.webm`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
   button.textContent='Download भयो ✓';
- }catch(e){setStatus('Export समस्या: '+e.message);button.textContent='फेरि Download गर्नुहोस्'}
- finally{button.disabled=false}
+
+ }catch(e){
+  cancelAnimationFrame(raf);
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  if(outputStream)outputStream.getTracks().forEach(t=>t.stop());
+  if(sourceStream)sourceStream.getTracks().forEach(t=>t.stop());
+  setStatus('Export समस्या: '+e.message);
+  button.textContent='फेरि Download गर्नुहोस्';
+ }finally{
+  button.disabled=false;
+ }
 }
+
 </script>
 </body></html>
