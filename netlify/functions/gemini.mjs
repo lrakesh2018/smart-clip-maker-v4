@@ -196,19 +196,32 @@ STRICT SELECTION RULES:
 - Keep the original meaning and historical accuracy of the narration.
 - Rank the final clips from strongest to weakest.
 
+
 STEP 5 — PRECISE CLIP BOUNDARIES
+
 Each clip should be approximately ${seconds} seconds.
 Preferred duration: ${seconds} seconds.
 Allowed duration: ${Math.max(15, seconds - 2)} to ${seconds + 2} seconds.
 
-- Begin at a natural sentence or scene boundary.
-- Do not cut off the beginning of a question or statement.
-- Do not end in the middle of a sentence.
-- Include enough context for a new viewer to understand.
-- Keep the most interesting part near the beginning.
-- Use exact timestamps in seconds.
-- All timestamps must be within the video duration of ${duration.toFixed(2)} seconds.
+STRICT TIMING RULES:
+
+- Listen carefully to the narration before choosing the start time.
+- Start at the beginning of a complete, meaningful sentence or question.
+- Never start in the middle of a spoken sentence.
+- Include the complete question, statement or explanation that creates curiosity.
+- Keep the strongest hook within the first 3 seconds whenever possible.
+- Do not waste the opening seconds on greetings or unnecessary introductions.
+- End after a complete sentence or meaningful conclusion.
+- Never cut off the speaker's final words.
+- Include enough context so a new viewer understands the topic.
+- Avoid unnecessary silence and unrelated footage.
+- Match timestamps with the actual video and audio.
+- Use precise timestamps in seconds, including decimals when useful.
+- All timestamps must remain within ${duration.toFixed(2)} seconds.
 - Clips must not overlap.
+- Never invent timestamps or dialogue.
+- If a perfect boundary is impossible, choose the closest natural sentence boundary.
+
 
 LANGUAGE:
 Write titles, hooks and reasons in ${language === "Both" ? "both Nepali and English" : language}.
