@@ -143,9 +143,29 @@ Pay attention to what is actually said and shown.
 Never invent historical facts or visual events.
 
 STEP 2 — FIND CANDIDATE MOMENTS
-Internally identify 10 to 12 possible short-video moments from different parts of the video.
-Look for moments that can independently attract viewers.
 
+Analyze the ENTIRE video from beginning to end.
+
+Search every part of the video, not just the introduction.
+
+Identify 10 to 12 potential Shorts from different timestamps.
+
+Give special attention to:
+- Surprising historical discoveries
+- Unanswered historical mysteries
+- Important facts viewers may not know
+- Powerful questions and contradictions
+- Unexpected events and turning points
+- Interesting explanations supported by the narration
+- Visually interesting scenes that match the spoken story
+
+IMPORTANT:
+- Do not automatically prefer the opening of the video.
+- Do not ignore interesting moments near the middle or end.
+- Do not create hooks that are not supported by the actual narration.
+- Avoid ordinary introductions, greetings and channel promotions.
+- Each candidate must communicate one clear and interesting idea.
+- Prefer moments that can make viewers curious within the first 3 seconds.
 STEP 3 — SCORE EACH CANDIDATE
 Evaluate each candidate using these priorities:
 
