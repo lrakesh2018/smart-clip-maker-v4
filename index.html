@@ -209,16 +209,89 @@ const fit=Math.min(canvas.width/vw,canvas.height/vh);
 const fw=vw*fit,fh=vh*fit;
 ctx.drawImage(v,(canvas.width-fw)/2,(canvas.height-fh)/2,fw,fh);
 }
+
 function drawFrame(){
 if(v.readyState>=2&&v.videoWidth&&v.videoHeight){
+
+const halfH=canvas.height/2;
+const ratio=canvas.width/halfH;
+
 if(trackingReady&&window.detectSmartSubject&&performance.now()-lastDetection>300){
 lastDetection=performance.now();
 try{
 const subject=window.detectSmartSubject(v);
 hasDetection=!!subject;
-if(subject){targetX=subject.centerX;targetY=subject.centerY}
-}catch(err){hasDetection=false}
+if(subject){
+targetX=subject.centerX;
+targetY=subject.centerY;
 }
+}catch(err){
+hasDetection=false;
+}
+}
+
+let cw,ch;
+if(v.videoWidth/v.videoHeight>ratio){
+ch=v.videoHeight;
+cw=ch*ratio;
+}else{
+cw=v.videoWidth;
+ch=cw/ratio;
+}
+
+if(hasDetection){
+smoothX+=(targetX-smoothX)*.18;
+smoothY+=(targetY-smoothY)*.18;
+}else{
+smoothX+=(.5-smoothX)*.08;
+smoothY+=(.5-smoothY)*.08;
+}
+
+const sx=clamp(smoothX*v.videoWidth-cw/2,0,v.videoWidth-cw);
+const sy=clamp(smoothY*v.videoHeight-ch/2,0,v.videoHeight-ch);
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+// माथिल्लो आधा: Original Video
+ctx.drawImage(v,sx,sy,cw,ch,0,0,canvas.width,halfH);
+
+// तल्लो आधा: भिडियोबाट निकालिएको तस्वीर
+ctx.drawImage(stillCanvas,0,halfH,canvas.width,halfH);
+}
+
+raf=requestAnimationFrame(drawFrame);
+}
+let cw,ch;
+if(v.videoWidth/v.videoHeight>ratio){
+ch=v.videoHeight;
+cw=ch*ratio;
+}else{
+cw=v.videoWidth;
+ch=cw/ratio;
+}
+
+if(hasDetection){
+smoothX+=(targetX-smoothX)*.18;
+smoothY+=(targetY-smoothY)*.18;
+}else{
+smoothX+=(.5-smoothX)*.08;
+smoothY+=(.5-smoothY)*.08;
+}
+
+const sx=clamp(smoothX*v.videoWidth-cw/2,0,v.videoWidth-cw);
+const sy=clamp(smoothY*v.videoHeight-ch/2,0,v.videoHeight-ch);
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+// माथिल्लो आधा: Original Video
+ctx.drawImage(v,sx,sy,cw,ch,0,0,canvas.width,halfH);
+
+// तल्लो आधा: भिडियोबाट निकालिएको तस्वीर
+ctx.drawImage(stillCanvas,0,halfH,canvas.width,halfH);
+}
+raf=requestAnimationFrame(drawFrame);
+}
+
 if(hasDetection){
 smoothX+=(targetX-smoothX)*.18;smoothY+=(targetY-smoothY)*.18;
 const vw=v.videoWidth,vh=v.videoHeight,ratio=canvas.width/canvas.height;
@@ -238,6 +311,34 @@ const done=()=>{clearTimeout(timer);resolve()};
 v.addEventListener('seeked',done,{once:true});v.currentTime=start;
 });
 v.pause();await seek();
+  const stillCanvas=document.createElement('canvas');
+stillCanvas.width=720;
+stillCanvas.height=640;
+const stillCtx=stillCanvas.getContext('2d');
+
+const imageAt=clamp(Number(imageTime)||((start+end)/2),start,end);
+
+if(Math.abs(v.currentTime-imageAt)>.05){
+await new Promise((resolve,reject)=>{
+const timer=setTimeout(()=>reject(new Error('Image seek timeout')),15000);
+v.addEventListener('seeked',()=>{
+clearTimeout(timer);
+resolve();
+},{once:true});
+v.currentTime=imageAt;
+});
+}
+
+stillCtx.fillStyle='#000';
+stillCtx.fillRect(0,0,720,640);
+
+const fit=Math.min(720/v.videoWidth,640/v.videoHeight);
+const iw=v.videoWidth*fit;
+const ih=v.videoHeight*fit;
+
+stillCtx.drawImage(v,(720-iw)/2,(640-ih)/2,iw,ih);
+
+await seek();
 sourceStream=v.captureStream();
 const audioTracks=sourceStream.getAudioTracks();
 drawFrame();
