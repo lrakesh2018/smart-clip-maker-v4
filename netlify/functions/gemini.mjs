@@ -189,7 +189,8 @@ Use exactly this structure:
     {
       "start": 12.3,
       "end": 42.3,
-      "title": "Short attractive title",
+"imageTime": 25.5,
+"title": "Short attractive title",
       "hook": "The opening hook or question",
       "reason": "Why this moment deserves to become a Short"
     }
@@ -279,7 +280,8 @@ Do not invent dialogue, facts, scenes or timestamps.
         valid.push({
           start: Math.round(start * 10) / 10,
           end: Math.round(end * 10) / 10,
-          title: String(c.title || "Key moment").slice(0, 120),
+imageTime: Math.max(start, Math.min(end, Number(c.imageTime) || (start + end) / 2)),
+title: String(c.title || "Key moment").slice(0, 120),
           hook: String(c.hook || "").slice(0, 220),
           reason: String(c.reason || "").slice(0, 350)
         });
