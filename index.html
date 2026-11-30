@@ -97,13 +97,22 @@ if(!f.type.startsWith('video/')){setStatus('कृपया भिडियो �
 selectedFile=f;
 if(sourceUrl)URL.revokeObjectURL(sourceUrl);
 sourceUrl=URL.createObjectURL(f);
-const v=$('sourceVideo');v.src=sourceUrl;v.classList.remove('hidden');
+const v=$('sourceVideo');
+
 v.onloadedmetadata=()=>{
-videoDuration=v.duration;
-$('videoMeta').textContent=`${f.name} · ${fmt(videoDuration)} · ${(f.size/1024/1024).toFixed(1)} MB · ${v.videoWidth}×${v.videoHeight}`;
-$('analyzeBtn').disabled=false;
-setStatus('भिडियो तयार भयो। अब AI विश्लेषण सुरु गर्न सक्नुहुन्छ।');
+  videoDuration=v.duration;
+  $('videoMeta').textContent=`${f.name} · ${fmt(videoDuration)} · ${(f.size/1024/1024).toFixed(1)} MB · ${v.videoWidth}×${v.videoHeight}`;
+  $('analyzeBtn').disabled=false;
+  setStatus('भिडियो तयार भयो। अब AI विश्लेषण सुरु गर्न सक्नुहुन्छ।');
 };
+
+v.onerror=()=>{
+  setStatus('भिडियो Preview मा खुल्न सकेन। अर्को MP4 भिडियो छानेर प्रयास गर्नुहोस्।');
+};
+
+v.src=sourceUrl;
+v.load();
+v.classList.remove('hidden');
 });
 
 async function api(body){
@@ -171,7 +180,7 @@ function renderClips(){
 const root=$('clips');root.innerHTML='';
 clips.forEach((c,i)=>{
 const s=Math.max(0,Math.min(videoDuration-0.2,Number(c.start)));
-const e=Math.max(s+1,Math.min(videoDuration,Number(c.end)));
+const e=Math.min(videoDuration,Math.max(s+1,Number(c.end)||s+1));
 const el=document.createElement('div');el.className='clip';
 const h=document.createElement('h3');h.textContent=`${i+1}. ${c.title||'मुख्य क्षण'}`;
 const time=document.createElement('span');time.className='pill';time.textContent=`${fmt(s)} – ${fmt(e)} · ${Math.round(e-s)} sec`;
@@ -210,100 +219,60 @@ const fw=vw*fit,fh=vh*fit;
 ctx.drawImage(v,(canvas.width-fw)/2,(canvas.height-fh)/2,fw,fh);
 }
 
+
 function drawFrame(){
-if(v.readyState>=2&&v.videoWidth&&v.videoHeight){
+  if(v.readyState>=2&&v.videoWidth&&v.videoHeight){
 
-const halfH=canvas.height/2;
-const ratio=canvas.width/halfH;
+    const halfH=canvas.height/2;
+    const ratio=canvas.width/halfH;
 
-if(trackingReady&&window.detectSmartSubject&&performance.now()-lastDetection>300){
-lastDetection=performance.now();
-try{
-const subject=window.detectSmartSubject(v);
-hasDetection=!!subject;
-if(subject){
-targetX=subject.centerX;
-targetY=subject.centerY;
-}
-}catch(err){
-hasDetection=false;
-}
-}
+    if(trackingReady&&window.detectSmartSubject&&performance.now()-lastDetection>300){
+      lastDetection=performance.now();
+      try{
+        const subject=window.detectSmartSubject(v);
+        hasDetection=!!subject;
+        if(subject){
+          targetX=subject.centerX;
+          targetY=subject.centerY;
+        }
+      }catch(err){
+        hasDetection=false;
+      }
+    }
 
-let cw,ch;
-if(v.videoWidth/v.videoHeight>ratio){
-ch=v.videoHeight;
-cw=ch*ratio;
-}else{
-cw=v.videoWidth;
-ch=cw/ratio;
-}
+    let cw,ch;
 
-if(hasDetection){
-smoothX+=(targetX-smoothX)*.18;
-smoothY+=(targetY-smoothY)*.18;
-}else{
-smoothX+=(.5-smoothX)*.08;
-smoothY+=(.5-smoothY)*.08;
-}
+    if(v.videoWidth/v.videoHeight>ratio){
+      ch=v.videoHeight;
+      cw=ch*ratio;
+    }else{
+      cw=v.videoWidth;
+      ch=cw/ratio;
+    }
 
-const sx=clamp(smoothX*v.videoWidth-cw/2,0,v.videoWidth-cw);
-const sy=clamp(smoothY*v.videoHeight-ch/2,0,v.videoHeight-ch);
+    if(hasDetection){
+      smoothX+=(targetX-smoothX)*.18;
+      smoothY+=(targetY-smoothY)*.18;
+    }else{
+      smoothX+=(.5-smoothX)*.08;
+      smoothY+=(.5-smoothY)*.08;
+    }
 
-ctx.clearRect(0,0,canvas.width,canvas.height);
+    const sx=clamp(smoothX*v.videoWidth-cw/2,0,v.videoWidth-cw);
+    const sy=clamp(smoothY*v.videoHeight-ch/2,0,v.videoHeight-ch);
 
-// माथिल्लो आधा: Original Video
-ctx.drawImage(v,sx,sy,cw,ch,0,0,canvas.width,halfH);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
 
-// तल्लो आधा: भिडियोबाट निकालिएको तस्वीर
-ctx.drawImage(stillCanvas,0,halfH,canvas.width,halfH);
-}
+    // माथिल्लो आधा: Original Video
+    ctx.drawImage(v,sx,sy,cw,ch,0,0,canvas.width,halfH);
 
-raf=requestAnimationFrame(drawFrame);
-}
-let cw,ch;
-if(v.videoWidth/v.videoHeight>ratio){
-ch=v.videoHeight;
-cw=ch*ratio;
-}else{
-cw=v.videoWidth;
-ch=cw/ratio;
+    // तल्लो आधा: सम्बन्धित तस्वीर
+    ctx.drawImage(stillCanvas,0,halfH,canvas.width,halfH);
+  }
+
+  raf=requestAnimationFrame(drawFrame);
 }
 
-if(hasDetection){
-smoothX+=(targetX-smoothX)*.18;
-smoothY+=(targetY-smoothY)*.18;
-}else{
-smoothX+=(.5-smoothX)*.08;
-smoothY+=(.5-smoothY)*.08;
-}
-
-const sx=clamp(smoothX*v.videoWidth-cw/2,0,v.videoWidth-cw);
-const sy=clamp(smoothY*v.videoHeight-ch/2,0,v.videoHeight-ch);
-
-ctx.clearRect(0,0,canvas.width,canvas.height);
-
-// माथिल्लो आधा: Original Video
-ctx.drawImage(v,sx,sy,cw,ch,0,0,canvas.width,halfH);
-
-// तल्लो आधा: भिडियोबाट निकालिएको तस्वीर
-ctx.drawImage(stillCanvas,0,halfH,canvas.width,halfH);
-}
-raf=requestAnimationFrame(drawFrame);
-}
-
-if(hasDetection){
-smoothX+=(targetX-smoothX)*.18;smoothY+=(targetY-smoothY)*.18;
-const vw=v.videoWidth,vh=v.videoHeight,ratio=canvas.width/canvas.height;
-let cw,ch;
-if(vw/vh>ratio){ch=vh;cw=vh*ratio}else{cw=vw;ch=vw/ratio}
-const sx=clamp(smoothX*vw-cw/2,0,vw-cw);
-const sy=clamp(smoothY*vh-ch/2,0,vh-ch);
-ctx.drawImage(v,sx,sy,cw,ch,0,0,canvas.width,canvas.height);
-}else drawBlur();
-}
-raf=requestAnimationFrame(drawFrame);
-}
 const seek=()=>new Promise((resolve,reject)=>{
 if(Math.abs(v.currentTime-start)<.05){resolve();return}
 const timer=setTimeout(()=>{v.removeEventListener('seeked',done);reject(new Error('Video seek timeout'))},15000);
