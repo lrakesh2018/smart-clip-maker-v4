@@ -15,8 +15,10 @@ export default async (req) => {
       const r = await fetch("https://generativelanguage.googleapis.com/upload/v1beta/files", {
         method: "POST",
         headers: {
-          "x-goog-api-key": key,
-          "X-Goog-Upload-Protocol": "resumable",
+  "x-goog-api-key": key,
+  "Origin": req.headers.get("origin") || "",
+  "X-Goog-Upload-Protocol": "resumable",
+  "X-Goog-Upload-Command": "start",
           "X-Goog-Upload-Command": "start",
           "X-Goog-Upload-Header-Content-Length": String(size),
           "X-Goog-Upload-Header-Content-Type": mime,
