@@ -183,7 +183,7 @@ el.append(h,time,p,hook,b);root.append(el);
 });
 }
 
-async function exportClip(start,end,index,button){
+async function exportClip(start,end,index,button,imageTime){
 const v=$('sourceVideo');
 if(!v.captureStream){setStatus('यो Chrome मा Video Capture उपलब्ध छैन।');return}
 button.disabled=true;button.textContent='क्लिप तयार हुँदैछ…';
