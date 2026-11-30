@@ -223,11 +223,17 @@ STRICT TIMING RULES:
 - If a perfect boundary is impossible, choose the closest natural sentence boundary.
 
 
+
 LANGUAGE:
-Write titles, hooks and reasons in ${language === "Both" ? "both Nepali and English" : language}.
+- If language is Nepali, write all titles, hooks and reasons in natural, fluent Nepali.
+- If language is English, write everything in clear, engaging English.
+- If language is Both, provide both Nepali and English versions for every title, hook and reason.
+- Never mix languages randomly.
+- Preserve historical names, dates and factual accuracy.
 
 OUTPUT:
-Return ONLY valid JSON. Do not use Markdown or explanations outside JSON.
+Return ONLY valid JSON.
+Do not use Markdown or explanations outside JSON.
 
 Use exactly this structure:
 {
@@ -235,13 +241,17 @@ Use exactly this structure:
     {
       "start": 12.3,
       "end": 42.3,
-"imageTime": 25.5,
-"title": "Short attractive title",
-      "hook": "The opening hook or question",
+      "imageTime": 25.5,
+      "title": "Short attractive title",
+      "hook": "Powerful opening hook or question",
       "reason": "Why this moment deserves to become a Short"
     }
   ]
 }
+
+Sort clips from strongest to weakest.
+Do not invent dialogue, facts, scenes or timestamps.
+
 
 Sort clips from strongest to weakest.
 Do not invent dialogue, facts, scenes or timestamps.
