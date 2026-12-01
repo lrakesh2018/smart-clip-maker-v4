@@ -297,11 +297,18 @@ Do not invent dialogue, facts, scenes or timestamps.
   }
 );
 
-      const j = await r.json();
+            const responseText = await r.text();
+
+      let j = {};
+      try {
+        j = JSON.parse(responseText);
+      } catch {
+        j = {};
+      }
 
       if (!r.ok) {
         return Response.json({
-          error: j.error?.message || "Gemini analysis failed"
+          error: `Gemini Analyze HTTP ${r.status}: ${j.error?.message || responseText.slice(0, 500) || "Unknown error"}`
         }, { status: r.status });
       }
 
