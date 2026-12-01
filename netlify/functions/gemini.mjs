@@ -297,7 +297,7 @@ Do not invent dialogue, facts, scenes or timestamps.
   }
 );
 
-            const responseText = await r.text();
+                  const responseText = await r.text();
 
       let j = {};
       try {
