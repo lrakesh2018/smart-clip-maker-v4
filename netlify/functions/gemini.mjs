@@ -393,9 +393,12 @@ title: String(c.title || "Key moment").slice(0, 120),
 
     return Response.json({ error: "Unknown action" }, { status: 400 });
 
-  } catch (e) {
+    } catch (e) {
+    console.error("GEMINI FUNCTION ERROR:", e);
+
     return Response.json({
-      error: e.message || "Unexpected server error"
+      error: "Gemini Function Error: " + (e.message || "Unexpected server error"),
+      details: String(e.stack || "").slice(0, 1500)
     }, { status: 500 });
   }
 };
