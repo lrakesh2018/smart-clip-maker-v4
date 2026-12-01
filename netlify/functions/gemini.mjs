@@ -269,36 +269,44 @@ Sort clips from strongest to weakest.
 Do not invent dialogue, facts, scenes or timestamps.
 `;
 
-      const r = await fetch(
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-  {
-    method: "POST",
-    headers: {
-      "x-goog-api-key": key,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      contents: [{
-        parts: [
+            let r;
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        r = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
           {
-            fileData: {
-              mimeType: String(body.mimeType || "video/mp4"),
-              fileUri: uri
-            }
-          },
-          { text: prompt }
-        ]
-      }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.2
+            method: "POST",
+            headers: {
+              "x-goog-api-key": key,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  {
+                    fileData: {
+                      mimeType: String(body.mimeType || "video/mp4"),
+                      fileUri: uri
+                    }
+                  },
+                  { text: prompt }
+                ]
+              }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.2
+              }
+            })
+          }
+        );
+
+        if (![429, 503].includes(r.status) || attempt === 3) break;
+
+        await new Promise(resolve =>
+          setTimeout(resolve, attempt * 5000)
+        );
       }
-    })
-  }
-);
-
-                  const responseText = await r.text();
-
+      const responseText = await r.text();
       let j = {};
       try {
         j = JSON.parse(responseText);
